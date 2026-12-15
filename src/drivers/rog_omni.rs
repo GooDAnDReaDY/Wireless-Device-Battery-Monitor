@@ -64,6 +64,9 @@ fn keyboard_name(pid: u16) -> Option<&'static str> {
         0x1B06 => "ROG Falchion RX Low Profile",
         // Seen in the pair list by its owner, read by v2.1.1's generic keyboard read (#1094).
         0x1E5D => "ROG Strix Morph 96 Wireless",
+        // The retail Morph 96 Wireless (ROG 术士98) reports its own id in the pair list next to a
+        // Keris II Origin; its owner read the level at byte 6 like the other OMNI keyboards (#1284).
+        0x1CEA => "ROG Strix Morph 96 Wireless",
         _ => return None,
     })
 }
@@ -290,6 +293,12 @@ mod tests {
         let r = frame(&[0x01, 0xA0, 0x00, 0x00, 0x00, 0x25, 0x1C, 0x00, 0x00, 0x94, 0x1A, 0x00, 0x00]);
         assert_eq!(decode_pairs(&r), vec![0x1C25, 0x1A94]);
         assert_eq!(keyboard_name(0x1C25), Some("ROG Azoth X"));
+        // The retail Morph 96 Wireless next to a Keris II Origin (#1284), level at byte 6.
+        let r = frame(&[0x01, 0xA0, 0x00, 0x00, 0x00, 0xEA, 0x1C, 0x00, 0x00, 0x0E, 0x1C, 0x00, 0x00]);
+        assert_eq!(decode_pairs(&r), vec![0x1CEA, 0x1C0E]);
+        assert_eq!(keyboard_name(0x1CEA), Some("ROG Strix Morph 96 Wireless"));
+        assert_eq!(keyboard_level_at(0x1CEA), 6);
+        assert_eq!(mouse_name(0x1C0E), Some("ROG Keris II Origin"));
     }
 
     #[test]
